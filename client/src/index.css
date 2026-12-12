@@ -1,0 +1,277 @@
+:root {
+  --color-bg: #f7f5f1;
+  --color-surface: #ffffff;
+  --color-ink: #1c1a17;
+  --color-muted: #5c574f;
+  --color-line: #d9d3c8;
+  --color-accent: #0f5c5c;
+  --color-accent-hover: #0a4545;
+  --color-danger: #8b3a2a;
+  --color-booked: #6b5e4f;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background:
+    radial-gradient(ellipse at top left, #ebe6dc 0%, transparent 55%),
+    radial-gradient(ellipse at bottom right, #e2eceb 0%, transparent 50%),
+    var(--color-bg);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  animation: fade-in 200ms ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0 0 32px;
+  color: var(--color-muted);
+  font-size: 1.05rem;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 12px;
+}
+
+.nav button {
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.nav button[aria-current="page"] {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  margin: 0 0 8px;
+}
+
+.section-copy {
+  margin: 0 0 24px;
+  color: var(--color-muted);
+}
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.meta-row {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.meta-row div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--color-line);
+  padding-top: 8px;
+}
+
+.meta-row div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.meta-row dt {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.meta-row dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list-item {
+  border-top: 1px solid var(--color-line);
+  padding: 16px 0;
+  display: grid;
+  gap: 12px;
+}
+
+.list-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.item-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.item-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.item-meta {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.status-open {
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-booked {
+  color: var(--color-booked);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.form-grid label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.form-grid input {
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  padding: 10px 12px;
+  border-radius: 4px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: 0;
+  border-radius: 4px;
+  padding: 10px 16px;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #f7ece9;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.state {
+  padding: 24px 0;
+  color: var(--color-muted);
+}
+
+.state-error {
+  color: var(--color-danger);
+}
+
+.inline-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 720px) {
+  .app {
+    padding: 48px 24px 80px;
+  }
+
+  .brand {
+    font-size: 2.75rem;
+  }
+}
