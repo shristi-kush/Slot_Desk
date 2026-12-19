@@ -10,14 +10,11 @@ function formatTimeRange(startsAt, endsAt) {
   return `${start} – ${end}`;
 }
 
-const emptyForm = { studentName: "", studentEmail: "" };
-
-export default function SlotsView({ driveId, onBooked }) {
+export default function SlotsView({ driveId, user, onBooked }) {
   const [slots, setSlots] = useState([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
   const [activeSlotId, setActiveSlotId] = useState(null);
-  const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -41,7 +38,6 @@ export default function SlotsView({ driveId, onBooked }) {
 
   function openBookForm(slotId) {
     setActiveSlotId(slotId);
-    setForm(emptyForm);
     setFormError("");
   }
 
@@ -53,11 +49,8 @@ export default function SlotsView({ driveId, onBooked }) {
       await createBooking({
         driveId,
         slotId: activeSlotId,
-        studentName: form.studentName,
-        studentEmail: form.studentEmail,
       });
       setActiveSlotId(null);
-      setForm(emptyForm);
       await loadSlots();
       onBooked?.();
     } catch (err) {
@@ -135,33 +128,9 @@ export default function SlotsView({ driveId, onBooked }) {
 
             {activeSlotId === slot._id && (
               <form className="form-grid" onSubmit={handleBook}>
-                <label>
-                  Student name
-                  <input
-                    required
-                    value={form.studentName}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        studentName: e.target.value,
-                      }))
-                    }
-                  />
-                </label>
-                <label>
-                  College email
-                  <input
-                    required
-                    type="email"
-                    value={form.studentEmail}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        studentEmail: e.target.value,
-                      }))
-                    }
-                  />
-                </label>
+                <p className="item-meta">
+                  Booking as {user.name} ({user.email})
+                </p>
                 {formError && <p className="inline-error">{formError}</p>}
                 <div className="form-actions">
                   <button

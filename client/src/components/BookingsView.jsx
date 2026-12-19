@@ -11,7 +11,7 @@ function formatTimeRange(startsAt, endsAt) {
   return `${start} – ${end}`;
 }
 
-export default function BookingsView({ driveId, onChanged }) {
+export default function BookingsView({ driveId, userEmail, onChanged }) {
   const [bookings, setBookings] = useState([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
@@ -89,37 +89,43 @@ export default function BookingsView({ driveId, onChanged }) {
     <section>
       <h2 className="section-title">Bookings</h2>
       <p className="section-copy">
-        Cancel a booking to free the slot for another student.
+        You can cancel only your own booking. That frees the slot.
       </p>
 
       {actionError && <p className="inline-error">{actionError}</p>}
 
       <ul className="list">
-        {bookings.map((booking) => (
-          <li key={booking._id} className="list-item">
-            <div className="item-head">
-              <div>
-                <p className="item-title">{booking.studentName}</p>
-                <p className="item-meta">{booking.studentEmail}</p>
-                <p className="item-meta">
-                  {formatTimeRange(
-                    booking.slot?.startsAt,
-                    booking.slot?.endsAt,
-                  )}
-                  {booking.slot?.room ? ` · ${booking.slot.room}` : ""}
-                </p>
+        {bookings.map((booking) => {
+          const isMine = booking.studentEmail === userEmail;
+          return (
+            <li key={booking._id} className="list-item">
+              <div className="item-head">
+                <div>
+                  <p className="item-title">{booking.studentName}</p>
+                  <p className="item-meta">{booking.studentEmail}</p>
+                  <p className="item-meta">
+                    {formatTimeRange(
+                      booking.slot?.startsAt,
+                      booking.slot?.endsAt,
+                    )}
+                    {booking.slot?.room ? ` · ${booking.slot.room}` : ""}
+                    {isMine ? " · Your booking" : ""}
+                  </p>
+                </div>
+                {isMine && (
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    disabled={pendingId === booking._id}
+                    onClick={() => handleCancel(booking._id)}
+                  >
+                    {pendingId === booking._id ? "Cancelling…" : "Cancel"}
+                  </button>
+                )}
               </div>
-              <button
-                type="button"
-                className="btn btn-danger"
-                disabled={pendingId === booking._id}
-                onClick={() => handleCancel(booking._id)}
-              >
-                {pendingId === booking._id ? "Cancelling…" : "Cancel"}
-              </button>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
