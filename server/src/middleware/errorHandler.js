@@ -21,6 +21,14 @@ export function badRequest(message) {
   return new AppError(400, message);
 }
 
+export function unauthorized(message = "Sign in to continue") {
+  return new AppError(401, message);
+}
+
+export function forbidden(message) {
+  return new AppError(403, message);
+}
+
 export function errorHandler(err, _req, res, _next) {
   if (err instanceof ZodError) {
     const message = err.errors.map((e) => e.message).join("; ");
@@ -40,6 +48,11 @@ export function errorHandler(err, _req, res, _next) {
       return res
         .status(409)
         .json({ error: "You already have a slot for this drive" });
+    }
+    if (fields.includes("email")) {
+      return res
+        .status(409)
+        .json({ error: "An account with that email already exists" });
     }
     return res.status(409).json({ error: "Duplicate record" });
   }

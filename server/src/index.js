@@ -3,6 +3,7 @@ import { connectDb } from "./config/db.js";
 import { env } from "./config/env.js";
 
 async function start() {
+  env.jwtSecret;
   await connectDb();
   const app = createApp();
   app.listen(env.port, () => {
