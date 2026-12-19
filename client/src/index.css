@@ -1,15 +1,15 @@
 :root {
-  --color-bg: #f7f5f1;
-  --color-surface: #ffffff;
-  --color-ink: #1c1a17;
-  --color-muted: #5c574f;
-  --color-line: #d9d3c8;
-  --color-accent: #0f5c5c;
-  --color-accent-hover: #0a4545;
-  --color-danger: #8b3a2a;
-  --color-booked: #6b5e4f;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+  --color-bg: #fff8f0;
+  --color-surface: #fff8f0;
+  --color-ink: #4b2e2b;
+  --color-muted: #8c5a3c;
+  --color-line: #c08552;
+  --color-accent: #c08552;
+  --color-accent-hover: #8c5a3c;
+  --color-danger: #4b2e2b;
+  --color-booked: #8c5a3c;
+  --font-display: "Montserrat", "Century Gothic", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Montserrat", "Century Gothic", "Avenir Next", "Segoe UI", sans-serif;
 }
 
 *,
@@ -23,10 +23,7 @@ body {
   min-height: 100vh;
   font-family: var(--font-body);
   color: var(--color-ink);
-  background:
-    radial-gradient(ellipse at top left, #ebe6dc 0%, transparent 55%),
-    radial-gradient(ellipse at bottom right, #e2eceb 0%, transparent 50%),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 
 #root {
@@ -56,6 +53,49 @@ button {
   to {
     opacity: 1;
   }
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.header-row .tagline {
+  margin-bottom: 0;
+}
+
+.session {
+  text-align: right;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.session p {
+  margin: 0 0 4px;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-hover);
+  padding: 0;
+  font-weight: 600;
+}
+
+.link-btn:hover {
+  color: var(--color-accent-hover);
+}
+
+.auth-switch {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
 }
 
 .brand {
@@ -91,7 +131,7 @@ button {
 
 .nav button[aria-current="page"] {
   color: var(--color-ink);
-  background: var(--color-surface);
+  background: var(--color-accent);
   font-weight: 600;
 }
 
@@ -181,7 +221,7 @@ button {
 }
 
 .status-open {
-  color: var(--color-accent);
+  color: var(--color-accent-hover);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -229,11 +269,12 @@ button {
 
 .btn-primary {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-ink);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--color-bg);
 }
 
 .btn-danger {
@@ -243,7 +284,8 @@ button {
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #f7ece9;
+  background: var(--color-danger);
+  color: var(--color-bg);
 }
 
 .btn:disabled {

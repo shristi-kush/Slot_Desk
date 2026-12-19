@@ -6,15 +6,15 @@ Visual language for the campus placement booking desk. Use only these tokens.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--color-bg` | `#F7F5F1` | Page background |
-| `--color-surface` | `#FFFFFF` | Form panels, list rows |
-| `--color-ink` | `#1C1A17` | Primary text |
-| `--color-muted` | `#5C574F` | Secondary text, labels |
-| `--color-line` | `#D9D3C8` | Dividers, borders |
-| `--color-accent` | `#0F5C5C` | Primary actions, open status |
-| `--color-accent-hover` | `#0A4545` | Button hover |
-| `--color-danger` | `#8B3A2A` | Errors, cancel |
-| `--color-booked` | `#6B5E4F` | Booked status text |
+| `--color-bg` | `#FFF8F0` | Page background, panels, inputs |
+| `--color-surface` | `#FFF8F0` | Form panels |
+| `--color-ink` | `#4B2E2B` | Primary text, labels on caramel fills |
+| `--color-muted` | `#8C5A3C` | Secondary text, labels |
+| `--color-line` | `#C08552` | Dividers, borders |
+| `--color-accent` | `#C08552` | Primary actions, active tab |
+| `--color-accent-hover` | `#8C5A3C` | Button hover, links, open status |
+| `--color-danger` | `#4B2E2B` | Errors, cancel |
+| `--color-booked` | `#8C5A3C` | Booked status text |
 
 No purple or blue gradients, glow, glassmorphism, or decorative icons.
 
@@ -22,12 +22,12 @@ No purple or blue gradients, glow, glassmorphism, or decorative icons.
 
 | Role | Font | Size / weight |
 | --- | --- | --- |
-| Brand / display | `"Fraunces", Georgia, serif` | 2rem–2.75rem, 600 |
-| Heading | `"Fraunces", Georgia, serif` | 1.25rem–1.5rem, 600 |
-| Body | `"Source Sans 3", "Segoe UI", sans-serif` | 1rem, 400 |
-| Label / meta | `"Source Sans 3", "Segoe UI", sans-serif` | 0.875rem, 500 |
+| Brand / display | `"Montserrat", "Century Gothic", "Avenir Next", sans-serif` | 2rem–2.75rem, 600 |
+| Heading | `"Montserrat", "Century Gothic", "Avenir Next", sans-serif` | 1.25rem–1.5rem, 600 |
+| Body | `"Montserrat", "Century Gothic", "Avenir Next", sans-serif` | 1rem, 400 |
+| Label / meta | `"Montserrat", "Century Gothic", "Avenir Next", sans-serif` | 0.875rem, 500 |
 
-Load Fraunces and Source Sans 3 from Google Fonts.
+Load Montserrat (400, 500, 600) from Google Fonts. Century Gothic and Avenir Next are the similar fallbacks.
 
 ## Spacing
 
