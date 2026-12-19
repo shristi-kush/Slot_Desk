@@ -34,21 +34,27 @@ During campus drives, interview slots get double-booked when coordination happen
 
 ## Screenshots
 
+### Sign in
+
+College email and password, with the seeded demo account shown under the form.
+
+![Sign in](docs/login.png)
+
 ### Drive overview
 
-Active drive summary with open and booked counts.
+Active drive summary with open and booked counts after sign-in.
 
 ![Drive overview](docs/drive.png)
 
 ### Interview slots
 
-Open slots with book actions (room and time).
+Open slots booked as the signed-in student.
 
 ![Interview slots](docs/slots.png)
 
 ### Bookings
 
-Booked students with cancel to free a slot.
+Your booking, with cancel available only on your own row.
 
 ![Bookings](docs/bookings.png)
 
