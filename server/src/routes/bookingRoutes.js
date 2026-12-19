@@ -4,6 +4,7 @@ import {
   createBooking,
   listBookings,
 } from "../controllers/bookingController.js";
+import { requireAuth } from "../middleware/requireAuth.js";
 import { validate } from "../middleware/validate.js";
 import {
   bookingIdSchema,
@@ -14,7 +15,7 @@ import {
 const router = Router();
 
 router.get("/", validate(listByDriveSchema), listBookings);
-router.post("/", validate(createBookingSchema), createBooking);
-router.delete("/:id", validate(bookingIdSchema), cancelBooking);
+router.post("/", requireAuth, validate(createBookingSchema), createBooking);
+router.delete("/:id", requireAuth, validate(bookingIdSchema), cancelBooking);
 
 export default router;

@@ -1,7 +1,7 @@
 import { Booking } from "../models/Booking.js";
 import { Drive } from "../models/Drive.js";
 import { Slot } from "../models/Slot.js";
-import { conflict, notFound } from "../middleware/errorHandler.js";
+import { conflict, forbidden, notFound } from "../middleware/errorHandler.js";
 
 export async function listBookings(req, res, next) {
   try {
@@ -23,7 +23,9 @@ export async function listBookings(req, res, next) {
 }
 
 export async function createBooking(req, res, next) {
-  const { driveId, slotId, studentName, studentEmail } = req.body;
+  const { driveId, slotId } = req.body;
+  const studentName = req.user.name;
+  const studentEmail = req.user.email;
   let reservedSlotId = null;
 
   try {
@@ -84,6 +86,9 @@ export async function cancelBooking(req, res, next) {
     const booking = await Booking.findById(req.params.id);
     if (!booking) {
       throw notFound("Booking not found");
+    }
+    if (booking.studentEmail !== req.user.email) {
+      throw forbidden("You can only cancel your own booking");
     }
 
     const slotId = booking.slot;

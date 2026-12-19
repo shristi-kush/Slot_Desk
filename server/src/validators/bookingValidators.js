@@ -8,16 +8,6 @@ export const createBookingSchema = z.object({
   body: z.object({
     driveId: objectId,
     slotId: objectId,
-    studentName: z
-      .string()
-      .trim()
-      .min(1, "Student name is required")
-      .max(100, "Student name is too long"),
-    studentEmail: z
-      .string()
-      .trim()
-      .email("Enter a valid email address")
-      .transform((value) => value.toLowerCase()),
   }),
 });
 
