@@ -7,6 +7,9 @@ import { createApp } from "../app.js";
 import { Booking } from "../models/Booking.js";
 import { Drive } from "../models/Drive.js";
 import { Slot } from "../models/Slot.js";
+import { User } from "../models/User.js";
+
+process.env.JWT_SECRET = "test-jwt-secret-slotdesk";
 
 describe("booking API", () => {
   let mongo;
@@ -31,8 +34,19 @@ describe("booking API", () => {
       Booking.deleteMany({}),
       Slot.deleteMany({}),
       Drive.deleteMany({}),
+      User.deleteMany({}),
     ]);
   });
+
+  async function signIn(name, email) {
+    const res = await request(app).post("/api/auth/register").send({
+      name,
+      email,
+      password: "campus123",
+    });
+    assert.equal(res.status, 201);
+    return { Authorization: `Bearer ${res.body.token}` };
+  }
 
   async function seedDrive() {
     drive = await Drive.create({
@@ -62,16 +76,18 @@ describe("booking API", () => {
 
   it("books an open slot and marks it booked", async () => {
     await seedDrive();
+    const asha = await signIn("Asha Patel", "asha@college.edu");
 
-    const res = await request(app).post("/api/bookings").send({
+    const res = await request(app).post("/api/bookings").set(asha).send({
       driveId: drive._id.toString(),
       slotId: slotA._id.toString(),
-      studentName: "Asha Patel",
-      studentEmail: "asha@college.edu",
+      studentName: "Someone Else",
+      studentEmail: "other@college.edu",
     });
 
     assert.equal(res.status, 201);
     assert.equal(res.body.studentEmail, "asha@college.edu");
+    assert.equal(res.body.studentName, "Asha Patel");
 
     const updated = await Slot.findById(slotA._id).lean();
     assert.equal(updated.status, "booked");
@@ -80,18 +96,17 @@ describe("booking API", () => {
   it("rejects a second book on the same slot with 409", async () => {
     await seedDrive();
 
-    await request(app).post("/api/bookings").send({
+    const asha = await signIn("Asha Patel", "asha@college.edu");
+    const rohan = await signIn("Rohan Mehta", "rohan@college.edu");
+
+    await request(app).post("/api/bookings").set(asha).send({
       driveId: drive._id.toString(),
       slotId: slotA._id.toString(),
-      studentName: "Asha Patel",
-      studentEmail: "asha@college.edu",
     });
 
-    const res = await request(app).post("/api/bookings").send({
+    const res = await request(app).post("/api/bookings").set(rohan).send({
       driveId: drive._id.toString(),
       slotId: slotA._id.toString(),
-      studentName: "Rohan Mehta",
-      studentEmail: "rohan@college.edu",
     });
 
     assert.equal(res.status, 409);
@@ -104,18 +119,16 @@ describe("booking API", () => {
   it("rejects a second slot for the same student email with 409", async () => {
     await seedDrive();
 
-    await request(app).post("/api/bookings").send({
+    const asha = await signIn("Asha Patel", "asha@college.edu");
+
+    await request(app).post("/api/bookings").set(asha).send({
       driveId: drive._id.toString(),
       slotId: slotA._id.toString(),
-      studentName: "Asha Patel",
-      studentEmail: "asha@college.edu",
     });
 
-    const res = await request(app).post("/api/bookings").send({
+    const res = await request(app).post("/api/bookings").set(asha).send({
       driveId: drive._id.toString(),
       slotId: slotB._id.toString(),
-      studentName: "Asha Patel",
-      studentEmail: "asha@college.edu",
     });
 
     assert.equal(res.status, 409);
@@ -125,44 +138,59 @@ describe("booking API", () => {
     assert.equal(slotBState.status, "open");
   });
 
-  it("rejects an invalid email with 400", async () => {
+  it("rejects a booking when signed out with 401", async () => {
     await seedDrive();
 
     const res = await request(app).post("/api/bookings").send({
       driveId: drive._id.toString(),
       slotId: slotA._id.toString(),
-      studentName: "Asha Patel",
-      studentEmail: "not-an-email",
     });
 
-    assert.equal(res.status, 400);
+    assert.equal(res.status, 401);
   });
 
   it("cancels a booking and reopens the slot", async () => {
     await seedDrive();
 
-    const created = await request(app).post("/api/bookings").send({
+    const asha = await signIn("Asha Patel", "asha@college.edu");
+
+    const created = await request(app).post("/api/bookings").set(asha).send({
       driveId: drive._id.toString(),
       slotId: slotA._id.toString(),
-      studentName: "Asha Patel",
-      studentEmail: "asha@college.edu",
     });
 
-    const cancel = await request(app).delete(
-      `/api/bookings/${created.body._id}`,
-    );
+    const cancel = await request(app)
+      .delete(`/api/bookings/${created.body._id}`)
+      .set(asha);
     assert.equal(cancel.status, 200);
 
     const slotState = await Slot.findById(slotA._id).lean();
     assert.equal(slotState.status, "open");
 
-    const rebook = await request(app).post("/api/bookings").send({
+    const rebook = await request(app).post("/api/bookings").set(asha).send({
       driveId: drive._id.toString(),
       slotId: slotA._id.toString(),
-      studentName: "Asha Patel",
-      studentEmail: "asha@college.edu",
     });
     assert.equal(rebook.status, 201);
+  });
+
+  it("rejects cancelling another student's booking with 403", async () => {
+    await seedDrive();
+    const asha = await signIn("Asha Patel", "asha@college.edu");
+    const rohan = await signIn("Rohan Mehta", "rohan@college.edu");
+
+    const created = await request(app).post("/api/bookings").set(asha).send({
+      driveId: drive._id.toString(),
+      slotId: slotA._id.toString(),
+    });
+
+    const cancel = await request(app)
+      .delete(`/api/bookings/${created.body._id}`)
+      .set(rohan);
+
+    assert.equal(cancel.status, 403);
+    const slotState = await Slot.findById(slotA._id).lean();
+    assert.equal(slotState.status, "booked");
   });
 
   it("returns the active drive summary", async () => {
