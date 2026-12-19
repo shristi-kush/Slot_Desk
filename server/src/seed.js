@@ -1,7 +1,9 @@
+import bcrypt from "bcryptjs";
 import { connectDb } from "./config/db.js";
 import { Booking } from "./models/Booking.js";
 import { Drive } from "./models/Drive.js";
 import { Slot } from "./models/Slot.js";
+import { User } from "./models/User.js";
 
 function atHour(baseDate, hour, minute = 0) {
   const date = new Date(baseDate);
@@ -16,7 +18,14 @@ async function seed() {
     Booking.deleteMany({}),
     Slot.deleteMany({}),
     Drive.deleteMany({}),
+    User.deleteMany({}),
   ]);
+
+  await User.create({
+    name: "Asha Patel",
+    email: "asha@college.edu",
+    passwordHash: await bcrypt.hash("campus123", 10),
+  });
 
   const driveDate = new Date();
   driveDate.setDate(driveDate.getDate() + 7);
@@ -53,6 +62,7 @@ async function seed() {
   process.stdout.write(
     `Seeded drive "${drive.companyName}" with ${slotDefs.length} open slots\n`,
   );
+  process.stdout.write("Demo student: asha@college.edu / campus123\n");
   process.exit(0);
 }
 
