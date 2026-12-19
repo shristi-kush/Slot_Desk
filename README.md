@@ -23,6 +23,8 @@ During campus drives, interview slots get double-booked when coordination happen
 - List interview slots with room and time
 - Book an open slot with student name and college email
 - Cancel a booking to free the slot for someone else
+- Register and sign in with a college email and password
+- Book and cancel only as the signed-in student
 - Reject double-booking of the same slot (`409 Conflict`)
 - Reject a second slot for the same student on the same drive (`409 Conflict`)
 - Validate request bodies with Zod (`400` for bad input)
@@ -67,8 +69,8 @@ SlotDesk/
 ├── client/                 React UI (Drive, Slots, Bookings)
 ├── server/
 │   └── src/
-│       ├── models/         Drive, Slot, Booking
-│       ├── routes/         /api/drives, /api/slots, /api/bookings
+│       ├── models/         Drive, Slot, Booking, User
+│       ├── routes/         /api/auth, /api/drives, /api/slots, /api/bookings
 │       ├── controllers/    Book / cancel business rules
 │       ├── validators/     Zod schemas at the route boundary
 │       ├── middleware/     validate + central error handler
@@ -82,7 +84,8 @@ SlotDesk/
 Browser (React)  →  Express API  →  MongoDB
                       ↑
                  Zod validate
-                 Error middleware (400 / 404 / 409)
+                 JWT on book / cancel
+                 Error middleware (400 / 401 / 403 / 404 / 409)
 ```
 
 ### Booking rules (core design)
@@ -96,11 +99,14 @@ Cancel deletes the booking and sets the slot back to `open`, so the same student
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| `POST` | `/api/auth/register` | Create a student account |
+| `POST` | `/api/auth/login` | Sign in, returns a token |
+| `GET` | `/api/auth/me` | Current student (requires token) |
 | `GET` | `/api/drives/active` | Active drive + slot counts |
 | `GET` | `/api/slots?driveId=` | List slots |
 | `GET` | `/api/bookings?driveId=` | List bookings |
-| `POST` | `/api/bookings` | Book a slot |
-| `DELETE` | `/api/bookings/:id` | Cancel a booking |
+| `POST` | `/api/bookings` | Book a slot as the signed-in student |
+| `DELETE` | `/api/bookings/:id` | Cancel your own booking |
 
 ---
 
@@ -133,6 +139,7 @@ Edit `server/.env`:
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/slotdesk
 CLIENT_ORIGIN=http://localhost:5173
+JWT_SECRET=replace-with-a-long-random-string
 ```
 
 For Atlas, set `MONGO_URI` to your `mongodb+srv://...` URI.
@@ -144,7 +151,7 @@ cd server
 npm run seed
 ```
 
-Creates one active drive (**Northwind Labs** — Software Engineer Intern) with **eight** open slots.
+Creates one active drive (**Northwind Labs** — Software Engineer Intern) with **eight** open slots, and one demo student: `asha@college.edu` / `campus123`. Re-running the seed clears existing accounts and bookings.
 
 ---
 
@@ -168,10 +175,11 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ### Suggested demo flow
 
-1. Open **Drive** — confirm company, role, and 8 open slots  
-2. Open **Slots** — book one slot with a name and email  
-3. Open **Bookings** — see the booking; optionally cancel to free the slot  
-4. Try booking the same slot again, or the same email on a second slot — UI shows the API `409` message  
+1. Sign in with the seeded account, or create a new one  
+2. Open **Drive** — confirm company, role, and 8 open slots  
+3. Open **Slots** — confirm a slot; it is booked as the signed-in student  
+4. Open **Bookings** — cancel your own booking to free the slot  
+5. Try booking the same slot again, or a second slot on the same account — UI shows the API `409` message  
 
 ### Tests
 
@@ -180,7 +188,7 @@ cd server
 npm test
 ```
 
-Covers: successful book, double-book slot (`409`), same student second slot (`409`), invalid email (`400`), cancel + rebook, active drive summary.
+Covers: register, login, signed-out book (`401`), book as the signed-in student, double-book slot (`409`), same student second slot (`409`), short password (`400`), cancel and rebook, cancel someone else's booking (`403`), active drive summary.
 
 ---
 
@@ -193,7 +201,7 @@ During development I used the [Code0 VS Code extension](https://marketplace.visu
 - **Task:** Review the Drive / Slot / Booking model design and how “one slot” and “one booking per student” should be enforced.
 - **How Code0 helped:** Clarified keeping `status` on Slot and student fields on Booking, and using both a conditional update and a unique index instead of only UI checks.
 - **Independently verified:** Unique index on `Booking.slot` and compound unique on `{ drive, studentEmail }` in `server/src/models/Booking.js`; cancel deletes the booking so the email can book again.
-- **Outcome:** Models match the two business rules without auth or extra collections.
+- **Outcome:** Models match the two business rules with unique indexes.
 
 ### 2. API creation — book handler
 
@@ -213,7 +221,7 @@ During development I used the [Code0 VS Code extension](https://marketplace.visu
 
 - **Task:** Write Supertest cases for book, double-book slot, double-book student, invalid email, and cancel.
 - **How Code0 helped:** Suggested asserting both HTTP status and that the second slot remains `open` after a student-email conflict.
-- **Independently verified:** `npm test` — 6 passing tests in `server/src/tests/bookings.test.js`.
+- **Independently verified:** `npm test` — booking conflict cases in `server/src/tests/bookings.test.js`, plus auth cases in `auth.test.js`.
 - **Outcome:** Conflict and validation rules are covered by automated tests, not only manual clicks.
 
 ### 5. Database integration — seed script
@@ -227,7 +235,7 @@ During development I used the [Code0 VS Code extension](https://marketplace.visu
 
 ## Known limitations
 
-- No user authentication (trusted campus desk tool)
+- One student role; there is no separate desk-admin account
 - One active drive at a time (created by the seed script)
 - No waitlist or reschedule flow
 - No email notifications
